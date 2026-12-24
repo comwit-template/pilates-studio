@@ -20,10 +20,10 @@ export const momentOf = (day: Day, minute: Minute): string => `${addDays(day, Ma
 export const dayOf = (moment: string): Day => moment.slice(0, 10)
 export const timeOf = (moment: string): Minute => minuteOf(moment.slice(11, 16))
 
-/** 630 → 오전 10:30, 840 → 오후 2:00 */
+/** 630 → 오전 10:30, 840 → 오후 2:00. 자정은 정오와 헷갈리지 않게 오전 0:00 으로 적는다. */
 export function clockLabel(minute: Minute): string {
   const hour = Math.floor(minute / 60)
-  return `${hour < 12 ? '오전' : '오후'} ${hour % 12 || 12}:${two(minute % 60)}`
+  return `${hour < 12 ? '오전' : '오후'} ${hour < 12 ? hour : hour % 12 || 12}:${two(minute % 60)}`
 }
 
 /** 지금 한국 날짜와 시각. 보는 사람의 시간대를 쓰지 않는다. */

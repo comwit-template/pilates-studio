@@ -24,7 +24,7 @@ describe('한국 날짜와 시각', () => {
     expect(addMonths('2026-11', 3)).toBe('2027-02')
     expect(monthDays('2027-02')).toHaveLength(28)
     expect(momentOf('2026-12-31', at('23:50') + 20)).toBe('2027-01-01T00:10')
-    expect([at('00:00'), at('12:00'), at('20:30')].map(clockLabel)).toEqual(['오전 12:00', '오후 12:00', '오후 8:30'])
+    expect([at('00:00'), at('12:00'), at('20:30')].map(clockLabel)).toEqual(['오전 0:00', '오후 12:00', '오후 8:30'])
   })
 })
 
