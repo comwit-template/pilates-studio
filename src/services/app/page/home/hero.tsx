@@ -25,8 +25,9 @@ export function Hero({ view }: { view: StudioView }) {
         <Picture image={hero.image} mobileImage={hero.mobileImage} alt="" eager className="aspect-[2/3] w-full md:aspect-[3/1]" />
         <h1 aria-label={`${name} ${koreanName}`} className="wide absolute inset-0 font-thin text-foreground [container-type:size]">
           <span aria-hidden="true" className="absolute inset-x-10 top-[7cqh] hidden justify-between text-[7.6cqw] leading-none md:flex"><Letters word={name} /></span>
+          {/* 낮은 화면에서는 사진이 아래 막대 뒤로 들어간다. 머리줄(3.5rem)과 아래 막대(3.75rem)를 뺀 자리 안에 이름을 다 놓는다. */}
           {[name.slice(0, Math.ceil(name.length / 2)), name.slice(Math.ceil(name.length / 2))].map((half, side) => (
-            <span key={side} aria-hidden="true" className={cn('absolute inset-y-[5cqh] flex w-[37cqw] flex-col items-center justify-between text-[21cqw] leading-[.74] md:hidden', side ? 'right-0' : 'left-0')}><Letters word={half} down /></span>
+            <span key={side} aria-hidden="true" className={cn('absolute top-[5cqh] flex h-[calc(min(100cqh,100svh-7.25rem-env(safe-area-inset-bottom))-10cqh)] w-[37cqw] flex-col items-center justify-between text-[21cqw] leading-[.74] md:hidden', side ? 'right-0' : 'left-0')}><Letters word={half} down /></span>
           ))}
         </h1>
       </div>
