@@ -12,6 +12,70 @@ You help non-developer users build a Comwit project through voice/chat.
 
 ---
 
+## Current state: sample pilates studio, database not connected
+
+- The tables, migrations and admin are ready. **The database and storage are not
+  connected yet**, and every teacher, class, price, place, phone number and booking on
+  screen is a sample. Photos are AI-made (`docs/images.md`).
+- `src/lib/site-mode.ts` decides. Unless `NEXT_PUBLIC_SITE_MODE=live`,
+  `src/services/app/state/source.ts` reads `src/lib/sample-studio`, bookings and passes stay in
+  the visitor's browser, and the admin shows only how to open it.
+- Until then, change content in `src/lib/sample-studio/items.ts` and photos in `public/studio/`.
+  The shape and limits of all content live in `src/lib/studio/schema.ts`.
+- **Tell a new owner where they are.** When a conversation starts without a clear task, or
+  after the first request is done, say once in two short sentences that the site is
+  running on samples with no database or photo storage yet, and give this message to
+  copy and fill in:
+
+  > 이 사이트를 우리 센터에 맞게 바꿔 줘.
+  >
+  > 센터 이름:
+  > 수업 종류와 정원:
+  > 주간 시간표:
+  > 강사 이름과 소개:
+  > 횟수권과 가격:
+  > 취소 기한:
+  > 전화번호, 주소와 운영 시간:
+  > 원하는 색이나 분위기:
+  >
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 시간표를 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 수업 예약을 받게 바꿔서 배포해 줘.
+
+  Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SITE_MODE=live`.
+- That message, filled in or not, means the whole `open-studio` skill: check what was given,
+  ask for the blanks once, fit the site to the studio, connect both resources, copy it with
+  `pnpm seed:studio`, prepare the admin, switch and publish.
+- "DB 연동해줘", "스토리지 연동해줘", or a request to take real bookings or edit classes and
+  passes in the admin mean the same skill from its connect step, with the sample as it is.
+
+### Booking rules to keep
+
+- Days are Korean calendar strings (`'2026-12-24'`) and times are minutes from midnight
+  (`630` is 10:30). Use `src/lib/booking/day.ts` and `time.ts`; never build one from a local
+  `Date`, and never use a native date or time input.
+- A class is a weekly row in `classes`. A session is that class on one day, named by
+  `(class_id, day)`; it has no row of its own.
+- `src/lib/booking/class-rules.ts` and `pass-rules.ts` decide what is open, full, closed or over,
+  the cancellation deadline and which pass is used, for the screen, the sample and the server
+  alike. Change a rule there, once. Seat words come only from `seatText()`.
+- A booking is saved in one batch with its seat (`class_seats`) and its credit (`pass_uses`). The
+  seat and credit numbers are computed inside the INSERT and become NULL when the class is full or
+  the pass is used up, which rolls everything back. Never count first and insert later.
+- One member holds one live booking or wait per start time. Waiting uses no credit until a seat
+  opens. After the cancellation deadline nobody is moved up from the wait.
+- Cancelling in time deletes the credit row, later it stays. A class the studio calls off always
+  returns the credit.
+- Public week responses contain counts only, never a name. A visitor opens a member only with an
+  approved pass number and the phone number; a requested pass shows nothing but itself. Only
+  `requireAdmin()` APIs read the rest.
+
+### Words to avoid
+
+- Do not promise posture correction, pain relief, treatment, weight loss or body shape, and do not
+  write reviews or discounts nobody gave. Qualifications, refund and expiry terms go in only when
+  the owner confirms them.
+
+---
+
 ## Development Flow
 
 1. **Screens first** with mock data; connect a DB only when the product needs real persistence.
@@ -24,14 +88,14 @@ You help non-developer users build a Comwit project through voice/chat.
    the API boundary, keeping the real state/query/action flow.
 
 <!-- comwit:resource database data -->
-- No database is connected. All data lives in `src/server/repository/_data/`
-  mock files; never hardcode data in pages.
-- When a feature needs persistence, connect it through MCP `setup_database`
-  and run its `nextSteps`, keeping implementation within the requested scope.
-  The full mock-to-database workflow is available through `/refactoring`
-  (Codex: `$refactoring`); run it only when the user explicitly invokes it.
-<!-- /comwit:resource -->
-
+- Data goes through `src/server/repository/` backed by the Drizzle client in
+  `src/server/db/`; never hardcode data in pages. Connect the database only through the
+  `open-studio` skill.
+- Every new query needs a matching index in `src/server/db/schema.ts`. Run
+  `pnpm drizzle-kit generate` after a schema change, summarize the SQL, and migrate only
+  after explicit approval (a request to connect through `open-studio` is one).
+- Something new on a public screen needs a field in `src/lib/studio/schema.ts`, the sample,
+  and an input in the admin, or it disappears when the site goes live.
 ---
 
 ## Tech Stack & Rules
@@ -64,6 +128,8 @@ You help non-developer users build a Comwit project through voice/chat.
 ### Checks
 
 - After every code change run `pnpm run validate` and fix all errors.
+- `pnpm test` checks capacity, duplicate bookings, credits, waits, the sample, the copy to a
+  temporary local database and admin access.
 - Storybook checks are separate: `pnpm validate:storybook` / `pnpm build-storybook`.
   Missing or incomplete API mocks must never fail service `validate` or `build`.
 - Mutation testing runs only when the user explicitly asks for it — never as
@@ -241,3 +307,13 @@ persisted order total, ownership, mode, expiry, callbacks, idempotency and refun
 checks. Keep real test payments separate from local mocks and run neither real
 payments nor deployment without authorization.
 <!-- /comwit:payment-setup -->
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

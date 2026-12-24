@@ -2,18 +2,56 @@
 @import "tw-animate-css";
 @import "./comwit-tokens.css";
 
-/* Project theme: override comwit-tokens.css L0 values here, without editing components.
+/* 롱라인 테마. 귀리색 바탕, 모래색 벽, 먹색 글자. 색은 이 셋뿐이고, 고른 것과 내 자리는 먹색으로 채운다.
+   아래 색을 바꾸면 사이트와 관리자 전체가 바뀐다. 전역 요소 규칙은 @layer base 안에 둔다. */
+:root {
+  --canvas: #ece6dc; /* 귀리 */
+  --canvas-raised: #f5f1ea;
+  --canvas-overlay: #f5f1ea;
+  --surface-subtle: #e4dccf;
+  --fill: #dbd1c1;
+  --fill-strong: #cdc0ac;
 
-   :root {
-     --brand: #0b68ba;         Buttons, links, focus, and selection
-     --brand-strong: #08528f;  Hover
-     --radius-scale: 0.6;     Scale all radii
-   }
+  --ink: #1f1b17; /* 먹 */
+  --ink-soft: #453e36;
+  --ink-muted: #655b50;
+  --ink-subtle: #7d7265;
 
-   Put global element rules (button, h1, etc.) in @layer base. Unlayered rules
-   override Tailwind utilities and silently alter press states, focus rings, and fonts. */
+  --line: #d2c7b7;
+  --line-strong: #a89a87;
+
+  --brand: #1f1b17;
+  --brand-strong: #3a332b;
+  --brand-ink: #1f1b17;
+  --brand-surface: #ddd0bc; /* 모래 */
+
+
+  --display-font: var(--font-sans);
+  --text-scale: 1.04;
+  /* 선으로 만든 화면이라 모서리를 둥글리지 않는다. */
+  --radius-scale: 0;
+  /* 창의 가장자리에 도는 무지갯빛을 없앤다. 색은 세 가지뿐이다. */
+  --glass-split-cool: transparent;
+  --glass-split-warm: transparent;
+  --glass-edge: transparent;
+  --glass-panel-tint: #f5f1ea;
+  --glass-panel-opacity: 0.94;
+  --pill-radius: 0px;
+}
+
+@theme inline {
+  --font-sans: var(--font-suit, 'SUIT Variable'), system-ui, sans-serif;
+  /* 로고 글자와 시각에 쓰는 가늘고 넓은 산세리프. 한글은 SUIT 로 넘어간다. */
+  --font-line: 'Roboto Flex Variable', var(--font-sans);
+  --color-line-strong: var(--line-strong);
+}
 
 @layer base {
+  /* 한글이 낱말 가운데에서 끊기지 않게 한다. */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
   /* Always reserve the page scrollbar's space so layouts keep the same width whether or
      not the page scrolls. Dialog scroll locks (react-remove-scroll) add a margin equal to
      the scrollbar width; the gutter already holds that space, so cancel the margin.
@@ -23,5 +61,81 @@
   }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* 넓게 편 글자. 이름과 시각에만 쓴다. */
+  .wide {
+    font-family: var(--font-line);
+    font-stretch: 151%;
+    font-variant-numeric: tabular-nums;
+  }
+  /* 첫 화면: 가운데 모여 있던 이름이 몸처럼 양끝으로 길어진다. --at 은 가운데에서 몇 칸 떨어졌는지. */
+  .stretch-letter {
+    animation: stretch-letter 2.2s cubic-bezier(0.22, 0.8, 0.16, 1) both;
+  }
+  .stretch-letter-y {
+    animation: stretch-letter-y 2.2s cubic-bezier(0.22, 0.8, 0.16, 1) both;
+  }
+  .draw-line {
+    transform-origin: left;
+    animation: draw-line 1.6s cubic-bezier(0.22, 0.8, 0.16, 1) both;
+  }
+  .rise {
+    animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stretch-letter,
+    .stretch-letter-y,
+    .draw-line,
+    .rise {
+      animation-duration: 1ms;
+      animation-delay: 0ms !important;
+    }
+  }
+}
+
+@keyframes stretch-letter {
+  from {
+    transform: translateX(calc(var(--at) * -7.5cqw));
+    font-stretch: 25%;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    font-stretch: 151%;
+  }
+}
+@keyframes stretch-letter-y {
+  from {
+    transform: translateY(calc(var(--at) * -8cqh));
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes draw-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
   }
 }
