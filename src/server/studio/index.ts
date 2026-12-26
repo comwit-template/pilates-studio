@@ -18,7 +18,7 @@ type TeacherContent = Omit<TeacherInput, 'name' | 'active'>
 
 export async function readStudio(): Promise<Studio> {
   const content = await siteRepository.find()
-  if (!content) throw new ActionError('센터 정보가 아직 없어요. 견본을 먼저 옮겨 주세요.')
+  if (!content) throw new ActionError('현재 센터 정보를 확인할 수 없습니다.')
   return studioSchema.parse(JSON.parse(content))
 }
 
@@ -137,6 +137,6 @@ export async function studioAction<T>(work: () => Promise<T>): Promise<T> {
     if (error instanceof ActionError) throw error
     if (error instanceof z.ZodError) throw new ActionError(error.issues[0]?.message ?? '입력한 내용을 확인해 주세요.')
     console.error('[studio]', error instanceof Error ? error.name : 'UnknownError')
-    throw new ActionError('요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.')
+    throw new ActionError('요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.')
   }
 }

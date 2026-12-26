@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { cancelUntil, kstNow, noPassReason, passLeft, returnsUse, sessionProblem, shortDay, usablePasses } from '@/lib/booking'
+import { cancelUntil, kstNow, noPassReason, passLeft, returnsUse, sessionProblem, dayLabel, usablePasses } from '@/lib/booking'
 import { Button } from '@/lib/components/ui/button'
 import { sampleSite } from '@/lib/site-mode'
 import { waitingText, type ClassSession, type StudioView } from '@/lib/studio'
@@ -22,6 +22,10 @@ export function SessionBody({ view, session }: { view: StudioView; session: Clas
   const [pass] = usablePasses(passes, lesson.kind, day)
   const using = mine ? passes.find(({ id }) => id === mine.passId) : pass
   const booked = mine && mine.status !== 'waiting'
+  const waiting = mine ? mine.status === 'waiting' : wait
+  const inTime = returnsUse(now, day, start, rule)
+  const deadline = cancelUntil(day, start, rule)
+  const sampleNotice = '이 브라우저에서만 체험할 수 있습니다. 실제 예약이나 대기 신청은 없습니다.'
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 md:px-8">
@@ -31,7 +35,7 @@ export function SessionBody({ view, session }: { view: StudioView; session: Clas
         </div>
         <div className="border-b border-border py-5">
           <p className="flex justify-between text-body">
-            <span>{state === 'closed' ? `${session.note}이라 쉬어요` : capacity === 1 ? (left ? '한 분만 받는 자리가 비어 있어요' : '한 분만 받는 자리가 찼어요') : left ? `${capacity}자리 가운데 ${left}자리 남았어요` : `${capacity}자리가 다 찼어요`}</span>
+            <span>{state === 'closed' ? session.note || '휴강' : `정원 ${capacity}명 · ${left ? `${left}자리 남음` : '만석'}`}</span>
             {session.waiting ? <span className="text-muted-foreground">대기 {session.waiting}명</span> : null}
           </p>
           <Segments total={capacity} left={state === 'closed' ? 0 : left} className="mt-4" />
@@ -42,15 +46,17 @@ export function SessionBody({ view, session }: { view: StudioView; session: Clas
             <p className="flex justify-between text-body"><span className="font-medium">{using.name}</span><span className="tabular-nums">{passLeft(using)}회 남음</span></p>
             <Segments total={using.count} left={passLeft(using)} next={!mine && !wait && !problem} className="mt-4" />
             <p className="mt-3 text-label text-muted-foreground">
-              {booked ? '이 수업에 1회를 썼어요.' : wait || mine ? '자리가 나서 예약으로 바뀔 때 1회를 써요.' : `예약하면 ${passLeft(using) - 1}회가 남아요.`}
-              {using.endsOn ? ` ${shortDay(using.endsOn)}까지 쓸 수 있어요.` : ''}
+              {booked ? '예약 시 1회 차감 · ' : waiting ? '대기 중 차감 없음 · ' : problem ? null : `예약 후 ${passLeft(using) - 1}회 남음 · `}
+              {using.endsOn ? `${dayLabel(using.endsOn)}까지 이용 가능` : ''}
             </p>
           </div>
         ) : null}
-        {state === 'closed' || problem?.includes('지났') ? null : (
+        {state === 'closed' || (!mine && problem) ? null : (
           <p className={cn(line, 'items-start text-label text-soft-foreground')}>
-            <span className="shrink-0">취소 기한</span>
-            <span className="text-right text-pretty">{returnsUse(now, day, start, rule) ? `${cancelUntil(day, start, rule)}까지 취소하면 1회가 돌아와요.` : `시작 ${rule.cancel}시간 전이 지나 취소해도 1회가 돌아오지 않아요.`}</span>
+            <span className="shrink-0">{waiting ? '자동 예약' : '취소 기한'}</span>
+            <span className="text-right text-pretty">{waiting
+              ? inTime ? `${deadline}까지 빈자리가 나면 대기 순서대로 예약을 확정하고 1회를 차감합니다.` : '취소 기한이 지나 빈자리가 나도 자동으로 예약하지 않습니다.'
+              : inTime ? `${deadline}까지 취소하면 1회를 돌려드립니다.` : '취소 기한이 지나 취소해도 횟수를 돌려드리지 않습니다.'}</span>
           </p>
         )}
         {memberReady && !member && !problem ? <div className="pt-5"><p className="text-body font-medium">횟수권을 연결해 주세요</p><KeyForm className="mt-3" /></div> : null}
@@ -59,10 +65,10 @@ export function SessionBody({ view, session }: { view: StudioView; session: Clas
       <div className="border-t border-border px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-8 md:pb-8">
         {mine ? (
           <>
-            <p aria-live="polite" className="text-title-md font-medium">{mine.status === 'waiting' ? waitingText(mine.place) : mine.status === 'booked' ? '자리를 잡았어요' : '마친 수업이에요'}</p>
-            {sampleSite ? <p className="mt-1 text-label text-muted-foreground">견본이라 센터에는 접수되지 않고 이 브라우저에만 남아요.</p> : null}
+            <p aria-live="polite" className="text-title-md font-medium">{mine.status === 'waiting' ? waitingText(mine.place) : mine.status === 'booked' ? (sampleSite ? '예약 체험 완료' : '예약 확정') : mine.status === 'attended' ? '출석' : '결석'}</p>
+            {sampleSite ? <p className="mt-1 text-label text-muted-foreground">{sampleNotice}</p> : null}
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button type="button" variant="outline" disabled={busy || mine.status === 'attended' || mine.status === 'missed'} onClick={() => actions.cancel(mine, returnsUse(now, day, start, rule))} className="h-13 border-line-strong text-body">{mine.status === 'waiting' ? '대기 취소' : '예약 취소'}</Button>
+              <Button type="button" variant="outline" disabled={busy || mine.status === 'attended' || mine.status === 'missed'} onClick={() => actions.cancel(mine, inTime)} className="h-13 border-line-strong text-body">{mine.status === 'waiting' ? '대기 취소' : '예약 취소'}</Button>
               <Button asChild className="h-13 text-body"><Link href="/my">내 예약</Link></Button>
             </div>
           </>
@@ -75,8 +81,8 @@ export function SessionBody({ view, session }: { view: StudioView; session: Clas
           </>
         ) : (
           <>
-            {sampleSite ? <p className="mb-3 text-label text-muted-foreground">견본이라 센터에는 접수되지 않고 이 브라우저에만 남아요.</p> : null}
-            <Button type="button" disabled={busy || !pass} onClick={() => actions.book(session)} className="h-14 w-full text-body">{busy ? '잡는 중…' : wait ? (session.waiting ? `대기하기, ${session.waiting + 1}번째` : '대기하기') : '1회 쓰고 자리 잡기'}</Button>
+            {sampleSite ? <p className="mb-3 text-label text-muted-foreground">{sampleNotice}</p> : null}
+            <Button type="button" disabled={busy || !pass} onClick={() => actions.book(session)} className="h-14 w-full text-body">{busy ? '처리 중…' : wait ? `대기 신청하기 (${session.waiting + 1}번째)` : '수업 예약하기 (1회 차감)'}</Button>
           </>
         )}
       </div>

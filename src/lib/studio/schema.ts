@@ -113,7 +113,7 @@ export const teacherSchema = z.object({
   line: text(60, '한 줄 소개'),
   intro: text(300, '소개'),
   /** 세로 2:3 전신. 같은 벽과 바닥 앞에서 찍으면 나란히 놓았을 때 벽이 이어진다. */
-  photo: imageSchema,
+  photo: imageSchema.nullable(),
   /** 자격과 경력. 확인한 것만 적는다. */
   career: z.array(text(60, '경력')).max(12, '경력은 열두 줄까지 적을 수 있어요.'),
   active: z.boolean(),

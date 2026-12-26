@@ -11,7 +11,7 @@ import { AdminPage, AdminPageHeader, adminCard, moved } from '@/services/admin/_
 import { useAdminTeacher } from '@/services/admin/state/teacher'
 import { TeacherForm } from './teacher-form'
 
-const blank = (): TeacherInput => ({ name: '', role: '강사', line: '', intro: '', photo: { url: '', width: 1024, height: 1536 }, career: [], active: true })
+const blank = (): TeacherInput => ({ name: '', role: '강사', line: '', intro: '', photo: null, career: [], active: true })
 
 export default function AdminTeachers() {
   const teacher = useAdminTeacher((state) => ({ teachers: state.teachers.load(), actions: state.actions }))
@@ -27,7 +27,9 @@ export default function AdminTeachers() {
           const move = (to: number) => teacher.actions.reorder(moved(data, index, to).map((other) => other.id))
           return (
             <li key={id} className={cn(adminCard, 'flex flex-col', !item.active && 'opacity-60')}>
-              <img src={item.photo.thumb ?? item.photo.url} alt="" className="aspect-[2/3] w-full object-cover" />
+              <div className="aspect-[2/3] w-full max-sm:w-28 max-sm:self-center">
+                {item.photo ? <img src={item.photo.thumb ?? item.photo.url} alt="" className="size-full object-cover" /> : <span aria-hidden="true" className="block size-full border border-border bg-secondary/30" />}
+              </div>
               <div className="flex flex-1 flex-col p-4">
                 <h2 className="text-title-md font-medium">{item.name}<span className="ml-2 text-label font-normal text-muted-foreground">{item.active ? item.role : '숨김'}</span></h2>
                 <p className="mt-1 text-body-sm text-soft-foreground">{item.line}</p>

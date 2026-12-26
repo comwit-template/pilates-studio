@@ -23,8 +23,8 @@ export function WeekLines({ view }: { view: StudioView }) {
   return (
     <section className={cn(container, 'pt-16 md:pt-32')}>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-        <h2 className={sectionTitle}>한 주에 놓인 수업</h2>
-        <LineLink href="/timetable">시간표에서 고르기</LineLink>
+        <h2 className={sectionTitle}>일주일간 남은 자리</h2>
+        <LineLink href="/timetable">수업 시간표 보기</LineLink>
       </div>
       <div className="mt-8 grid grid-cols-[4.25rem_1fr] md:mt-14 md:grid-cols-[7rem_1fr]">
         {week
@@ -66,7 +66,7 @@ export function WeekLines({ view }: { view: StudioView }) {
           {[7, 10, 13, 16, 19, 22].map((hour) => (hour * 60 >= from && hour * 60 < to ? <span key={hour} className="absolute" style={{ left: at(hour * 60) }}>{hour}시</span> : null))}
         </div>
       </div>
-      <p className="mt-5 text-label text-muted-foreground">굵을수록 자리가 많이 남았어요.{week ? ` ${dayLabel(addDays(week.now.day, view.studio.booking.days - 1))}까지 예약할 수 있어요.` : ''}</p>
+      <p className="mt-5 text-label text-muted-foreground">선이 굵을수록 빈자리가 많습니다.{week ? ` ${dayLabel(addDays(week.now.day, view.studio.booking.days - 1))} 수업까지 예약할 수 있습니다.` : ''}</p>
     </section>
   )
 }

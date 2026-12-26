@@ -20,7 +20,6 @@ export function TeacherForm({ id, initial, onClose }: { id: string | null; initi
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    if (!teacher.photo.url) return setErrors({ photo: '사진을 골라 주세요.' })
     const value = { ...teacher, career: teacher.career.map((line) => line.trim()).filter(Boolean) }
     const found = fieldErrors(teacherSchema, value)
     setErrors(found ?? {})
@@ -31,7 +30,7 @@ export function TeacherForm({ id, initial, onClose }: { id: string | null; initi
   return (
     <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
       <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
-        <ImageField label="사진 (세로 2:3 전신)" image={teacher.photo.url ? teacher.photo : null} onChange={(photo) => photo && set({ photo })} error={errors.photo} />
+        <ImageField label="사진 (세로 2:3 전신)" removable image={teacher.photo} onChange={(photo) => set({ photo })} error={errors.photo} />
         <p className="text-body-sm text-muted-foreground">모두 같은 벽 앞에서 머리 높이를 맞춰 찍으면 첫 화면에서 벽이 한 줄로 이어져요.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextInput label="이름" value={teacher.name} onChange={(name) => set({ name })} error={errors.name} />

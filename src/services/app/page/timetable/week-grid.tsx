@@ -44,7 +44,7 @@ export function WeekGrid({ days, pick, view, today }: { days: Day[]; pick: Pick;
           ))}
         </tbody>
       </table>
-      {starts.length ? null : <p className="py-20 text-center text-body text-muted-foreground">이 기간에는 맞는 수업이 없어요.</p>}
+      {starts.length ? null : <p className="py-20 text-center text-body text-muted-foreground">이 기간에는 선택한 조건에 맞는 수업이 없습니다.</p>}
     </div>
   )
 }
@@ -52,7 +52,7 @@ export function WeekGrid({ days, pick, view, today }: { days: Day[]; pick: Pick;
 function Cell({ session, onOpen }: { session: ClassSession; onOpen(): void }) {
   const { lesson, teacher, state, capacity, left, mine } = session
   const dim = state === 'over' || state === 'closed'
-  const text = mine ? (mine.status === 'waiting' ? `대기 ${mine.place}번째` : '내 자리') : seatText(session)
+  const text = mine ? (mine.status === 'waiting' ? `대기 ${mine.place}번째` : '예약 완료') : seatText(session)
   return (
     <Button
       type="button"

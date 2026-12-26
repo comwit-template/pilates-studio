@@ -23,7 +23,7 @@ export default function My() {
     return (
       <div className={cn(container, 'pt-6 pb-24 md:pt-16 md:pb-36')}>
         <h1 className={pageTitle}>내 예약</h1>
-        <p className="mt-3 text-body text-soft-foreground">받은 횟수권 번호로 열어요. 가입은 하지 않아요.</p>
+        <p className="mt-3 text-body text-soft-foreground">회원가입 없이 횟수권 번호와 전화번호로 예약을 확인할 수 있습니다.</p>
         <KeyForm className="mt-8 max-w-md" />
       </div>
     )
@@ -33,13 +33,13 @@ export default function My() {
   return (
     <div className={cn(container, 'pt-6 pb-20 md:pt-16 md:pb-36')}>
       <h1 className={pageTitle}>내 예약</h1>
-      {sampleSite ? <p className="mt-2 text-label text-muted-foreground">견본 회원이에요. 여기서 한 예약은 이 브라우저에만 남아요.</p> : null}
+      {sampleSite ? <p className="mt-2 text-label text-muted-foreground">이 브라우저에만 남는 체험 내역입니다. 실제 예약은 아닙니다.</p> : null}
       <div className="mt-8 grid gap-x-20 gap-y-14 md:mt-14 lg:grid-cols-[1fr_26rem]">
         <div>
           {coming.length ? (
             <ComingList items={coming} rule={rule} now={week.now} />
           ) : (
-            <div className="border-t border-foreground py-10"><p className="text-title-lg font-light">잡아 둔 자리가 없어요.</p><LineLink href="/timetable" className="mt-2">시간표에서 고르기</LineLink></div>
+            <div className="border-t border-foreground py-10"><p className="text-title-lg font-light">예약하거나 대기 중인 수업이 없습니다.</p><LineLink href="/timetable" className="mt-2">수업 시간표 보기</LineLink></div>
           )}
           <PastList items={past} />
         </div>

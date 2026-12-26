@@ -6,7 +6,7 @@ import { bookingApi, currentKey } from '../../source'
 import { booking } from '../model'
 import type { BookingActions } from '../types'
 
-const reason = (error: unknown) => (error instanceof Error ? error.message : '문제가 생겼어요. 다시 시도해 주세요.')
+const reason = (error: unknown) => (error instanceof Error ? error.message : '예약 정보를 변경하지 못했습니다. 내 예약을 확인한 뒤 다시 시도해 주세요.')
 
 export const seatActions = action<Pick<BookingActions, 'book' | 'cancel'>>(({ state }) => {
   class SeatActions {
@@ -24,9 +24,9 @@ export const seatActions = action<Pick<BookingActions, 'book' | 'cancel'>>(({ st
       const waiting = item.status === 'waiting'
       const ok = await popup.confirm({
         title: waiting ? '대기를 취소할까요?' : '예약을 취소할까요?',
-        description: waiting ? '순서가 사라져요. 아직 횟수는 쓰지 않았어요.' : returns ? '1회가 그대로 돌아와요.' : '취소 기한이 지나 1회는 돌아오지 않아요.',
+        description: waiting ? '대기 순번을 취소합니다. 횟수는 차감하지 않습니다.' : returns ? '취소하면 횟수권 1회를 돌려드립니다.' : '취소 기한이 지나 횟수를 돌려드리지 않습니다.',
         confirmText: waiting ? '대기 취소' : '예약 취소',
-        cancelText: '그대로 두기',
+        cancelText: '유지하기',
         destructive: !waiting && !returns,
       })
       if (ok) await this.run(() => bookingApi.cancel(key, item.id))

@@ -10,11 +10,11 @@ import type { Pick } from './use-pick'
 export function Filters({ view, pick }: { view: StudioView; pick: Pick }) {
   const item = 'h-11 shrink-0 border-b text-label'
   return (
-    <div role="group" aria-label="수업 거르기" className="no-scrollbar -mx-5 mt-4 flex gap-6 overflow-x-auto px-5 md:mx-0 md:mt-8 md:px-0">
+    <div role="group" aria-label="수업 필터" className="no-scrollbar -mx-5 mt-4 flex gap-6 overflow-x-auto px-5 md:mx-0 md:mt-8 md:px-0">
       {pick.teacher ? (
         <Button type="button" variant="plain" size="none" onClick={() => pick.go({ teacher: null })} className={cn(item, 'border-foreground font-semibold')}>
-          {pick.teacher.name} 강사 <XIcon className="size-3.5" />
-          <span className="sr-only">거르기 풀기</span>
+          {pick.teacher.name} {pick.teacher.role} <XIcon className="size-3.5" />
+          <span className="sr-only">필터 해제</span>
         </Button>
       ) : null}
       {[null, ...view.studio.lessons].map((lesson) => {

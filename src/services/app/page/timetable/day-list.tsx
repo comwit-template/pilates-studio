@@ -39,7 +39,7 @@ export function DayList({ pick, view, today }: { pick: Pick; view: StudioView; t
       <ul aria-label={`${dayLabel(day)} 수업`} aria-live="polite" className="px-5">
         {sessions.map((session) => {
           const { lesson, teacher, state, mine, capacity, left } = session
-          const text = mine ? (mine.status === 'waiting' ? `대기 ${mine.place}번째` : '내 자리') : seatText(session)
+          const text = mine ? (mine.status === 'waiting' ? `대기 ${mine.place}번째` : '예약 완료') : seatText(session)
           const booked = mine && mine.status !== 'waiting'
           return (
             <li key={session.key} className={cn('border-b border-border', booked && '-mx-5 bg-foreground px-5 text-background')}>
@@ -57,7 +57,7 @@ export function DayList({ pick, view, today }: { pick: Pick; view: StudioView; t
             </li>
           )
         })}
-        {sessions.length ? null : <li className="py-20 text-center text-body text-muted-foreground">{rest ? `${rest}이라 쉬어요.` : pick.lesson || pick.teacher ? '이날은 맞는 수업이 없어요.' : '이날은 수업이 없어요.'}</li>}
+        {sessions.length ? null : <li className="py-20 text-center text-body text-muted-foreground">{rest ? `${rest} · 휴무` : pick.lesson || pick.teacher ? '선택한 조건에 맞는 수업이 없습니다.' : '이날은 수업이 없습니다.'}</li>}
       </ul>
     </div>
   )

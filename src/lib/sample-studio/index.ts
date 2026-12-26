@@ -78,7 +78,7 @@ export const sampleBooking: BookingAPI = {
     if (problem) throw new Error(problem)
     const item = session!
     const kept = load(now)
-    if (kept.bookings.some((booking) => booking.day === day && booking.start === start && booking.status !== 'cancelled')) throw new Error('같은 시각에 이미 예약이나 대기가 있어요.')
+    if (kept.bookings.some((booking) => booking.day === day && booking.start === start && booking.status !== 'cancelled')) throw new Error('같은 시각에 이미 예약하거나 대기 중인 수업이 있습니다.')
     const kind = studio.lessons.find(({ id }) => id === item.lessonId)!.kind
     const { passes } = present(kept)
     const [pass] = usablePasses(passes, kind, day)
@@ -93,8 +93,8 @@ export const sampleBooking: BookingAPI = {
     const now = kstNow()
     const kept = load(now)
     const found = kept.bookings.find(({ id }) => id === bookingId)
-    if (!found || (found.status !== 'booked' && found.status !== 'waiting')) throw new Error('예약을 찾지 못했어요.')
-    if (minutesUntil(now, found.day, found.start) <= 0) throw new Error('시작한 수업은 취소할 수 없어요.')
+    if (!found || (found.status !== 'booked' && found.status !== 'waiting')) throw new Error('예약 내역을 찾을 수 없습니다.')
+    if (minutesUntil(now, found.day, found.start) <= 0) throw new Error('이미 시작한 수업은 취소할 수 없습니다.')
     const returned = found.status === 'waiting' || returnsUse(now, found.day, found.start, studio.booking)
     const cancelled: Booking = { ...found, status: 'cancelled', returned, place: null }
     keep({
@@ -107,7 +107,7 @@ export const sampleBooking: BookingAPI = {
     const parsed = passRequestSchema.safeParse(input)
     if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? '입력한 내용을 확인해 주세요.')
     const product = studio.products.find(({ id }) => id === parsed.data.productId)
-    if (!product) throw new Error('지금은 팔지 않는 횟수권이에요. 다시 골라 주세요.')
+    if (!product) throw new Error('판매를 종료한 횟수권입니다. 다른 횟수권을 선택해 주세요.')
     const now = kstNow()
     const kept = load(now)
     const code = newCode()

@@ -13,16 +13,16 @@ export function PassLines({ products }: { products: Studio['products'] }) {
   return (
     <section className={cn(container, 'pt-24 md:pt-44')}>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-        <h2 className={sectionTitle}>쓴 만큼 줄어드는 횟수권</h2>
-        <LineLink href="/passes">횟수권 보기</LineLink>
+        <h2 className={sectionTitle}>횟수권 가격과 이용 기간</h2>
+        <LineLink href="/passes">횟수권 선택하기</LineLink>
       </div>
       <ul className="mt-8 border-t border-line-strong md:mt-14">
         {products.map(({ id, name, count, days, price }) => (
           <li key={id} className="border-b border-border">
-            <Link href={`/passes?pick=${id}`} className={cn('group grid items-center gap-x-8 gap-y-3 py-5 transition-colors hover:bg-secondary max-md:grid-cols-2 md:h-20 md:grid-cols-[10rem_1fr_7rem_9rem] md:py-0', focusRing)}>
-              <span className="text-title-md font-medium">{name}</span>
+            <Link href={`/passes?pick=${id}`} className={cn('group grid items-center gap-x-2 gap-y-3 md:gap-x-8 py-5 transition-colors hover:bg-secondary max-md:grid-cols-2 md:h-20 md:grid-cols-[10rem_1fr_7rem_9rem] md:py-0', focusRing)}>
+              <span className="text-title-md font-medium">{name}<span className="ml-2 text-label text-muted-foreground md:hidden">{days}일</span></span>
               <span className="max-md:order-last max-md:col-span-2"><span className="block" style={{ width: `${Math.max(4, (count / most) * 100)}%` }}><Segments total={count} left={count} /></span></span>
-              <span className="text-right text-label text-muted-foreground max-md:hidden">{days}일 안에</span>
+              <span className="text-right text-label text-muted-foreground max-md:hidden">{days}일</span>
               <span className="text-right text-title-md tabular-nums">{price.toLocaleString('ko-KR')}원</span>
             </Link>
           </li>

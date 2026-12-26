@@ -9,7 +9,7 @@ import { Segments } from '@/services/app/_components'
 export function PassCard({ pass, today }: { pass: Pass; today: Day }) {
   const left = passLeft(pass)
   const over = pass.status !== 'active' || !left || Boolean(pass.endsOn && pass.endsOn < today)
-  const note = pass.status === 'requested' ? '센터가 확인하면 쓸 수 있어요.' : pass.status === 'stopped' ? '멈춘 횟수권이에요.' : pass.endsOn ? `${dayLabel(pass.endsOn)}까지` : ''
+  const note = pass.status === 'requested' ? '발급 대기 · 센터 결제 확인 후 이용 가능' : pass.status === 'stopped' ? '이용 중지' : pass.endsOn ? `${dayLabel(pass.endsOn)}까지` : ''
   return (
     <li className={cn('border-t border-foreground pt-5', over && 'opacity-55')}>
       <p className="flex items-baseline justify-between"><span className="text-title-md font-medium">{pass.name}</span><span className="text-label text-muted-foreground">{KINDS[pass.kind]} 수업</span></p>

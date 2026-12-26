@@ -11,8 +11,8 @@ export function LessonList({ lessons }: { lessons: Studio['lessons'] }) {
   return (
     <section className={cn(container, 'pt-20 md:pt-40')}>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-        <h2 className={sectionTitle}>오늘은 어떻게 움직일까요</h2>
-        <LineLink href="/classes">수업 자세히</LineLink>
+        <h2 className={sectionTitle}>그룹 수업과 개인 레슨</h2>
+        <LineLink href="/classes">수업별 진행 순서</LineLink>
       </div>
       <ul className="mt-8 grid gap-y-10 max-md:-mx-5 md:mt-14 md:grid-cols-2 md:gap-x-10 md:gap-y-20">
         {lessons.map((lesson, index) => (

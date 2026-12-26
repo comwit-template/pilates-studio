@@ -34,4 +34,4 @@ export function seatText({ state, left, note, waiting }: Pick<Session, 'state' |
 }
 
 /** 대기 순서를 말로 적는다. */
-export const waitingText = (place: number | null): string => (place && place > 1 ? `${place}번째로 기다리고 있어요` : '다음 차례로 기다리고 있어요')
+export const waitingText = (place: number | null): string => (place ? `대기 ${place}번째` : '대기 중')

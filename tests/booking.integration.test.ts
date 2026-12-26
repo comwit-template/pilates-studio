@@ -219,8 +219,19 @@ describe('횟수', () => {
     await expect(book(group, '저녁', day(3))).rejects.toThrow('기한 밖')
     await expect(book(group, '저녁', day(2))).resolves.toBeTruthy()
     await adminMember.editPass(pass.id, { count: 10, endsOn: day(9), status: 'stopped', note: '' })
-    await expect(book(group, '저녁', day(4))).rejects.toThrow('멈춘')
+    await expect(book(group, '저녁', day(4))).rejects.toThrow('이용 중지')
   })
+})
+
+it('강사 사진을 등록하고 제거해도 담당 수업과 소개를 유지한다', async () => {
+  const [{ id, ...teacher }] = await adminTeacher.findAll()
+  const before = await studio.find()
+  expect(teacher.photo).toBeNull()
+  const photo = before.studio.hero.mobileImage
+  await adminTeacher.save(id, { ...teacher, photo })
+  expect((await studio.find()).teachers.find((row) => row.id === id)?.photo).toEqual(photo)
+  await adminTeacher.save(id, { ...teacher, photo: null })
+  expect(await studio.find()).toEqual(before)
 })
 
 describe('대기', () => {
@@ -235,7 +246,7 @@ describe('대기', () => {
     const { c, d, e } = await fullClass()
     expect(await book(c, '저녁', day(3), true)).toMatchObject({ status: 'waiting' })
     await book(d, '저녁', day(3), true)
-    await expect(book(e, '저녁', day(3), true)).rejects.toThrow('대기도 다')
+    await expect(book(e, '저녁', day(3), true)).rejects.toThrow('대기 인원도 마감')
     expect([(await mine(c)).bookings[0].place, (await mine(d)).bookings[0].place, await left(c)]).toEqual([1, 2, 10])
   })
   it('자리가 나면 순서대로 예약으로 바뀌고 그때 1회를 쓴다', async () => {
@@ -310,12 +321,12 @@ describe('본인 확인과 공개 범위', () => {
   })
   it('지난 날, 너무 먼 날, 바뀐 시각, 요일이 다른 수업을 거절한다', async () => {
     const who = await person()
-    await expect(book(who, '저녁', day(-1))).rejects.toThrow('아직 예약을 받지 않는')
-    await expect(book(who, '저녁', day(14))).rejects.toThrow('아직 예약을 받지 않는')
+    await expect(book(who, '저녁', day(-1))).rejects.toThrow('이미 지난 수업')
+    await expect(book(who, '저녁', day(14))).rejects.toThrow('아직 예약 기간')
     await expect(booking.book({ key: key(who), classId: classId('저녁', day(3)), day: day(3), start: 1145, wait: false })).rejects.toThrow('시간표가 바뀌었어요')
     await expect(booking.book({ key: key(who), classId: classId('저녁', day(3)), day: day(4), start: 1140, wait: false })).rejects.toThrow('없는 수업')
     setNow(TODAY, '18:31')
-    await expect(book(who, '저녁', day(0))).rejects.toThrow('시간이 지났어요')
+    await expect(book(who, '저녁', day(0))).rejects.toThrow('예약을 마감')
   })
   it('신청에는 동의가 필요하고, 한 번호로 한 시간에 세 번까지만 받는다', async () => {
     const input = { productId: 'two', name: '김결', phone: '010-1111-1111', agreed: true as const }

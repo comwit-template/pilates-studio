@@ -9,11 +9,11 @@ export const passLeft = ({ count, used }: Pick<PassUse, 'count' | 'used'>): numb
 
 /** 그날 수업에 이 횟수권을 쓸 수 없으면 까닭을, 있으면 null 을 준다. */
 export function passProblem(pass: PassUse, kind: string, day: Day): string | null {
-  if (pass.status === 'requested') return '센터가 확인하면 쓸 수 있어요.'
-  if (pass.status === 'stopped') return '멈춘 횟수권이에요.'
-  if (pass.kind !== kind) return '이 수업에는 쓸 수 없는 횟수권이에요.'
+  if (pass.status === 'requested') return '센터에서 결제를 확인한 뒤 이용할 수 있습니다.'
+  if (pass.status === 'stopped') return '이용 중지 상태인 횟수권입니다.'
+  if (pass.kind !== kind) return '이 수업에 사용할 수 없는 횟수권입니다.'
   if (!passLeft(pass)) return '남은 횟수가 없어요.'
-  if (!pass.startsOn || !pass.endsOn || day < pass.startsOn || day > pass.endsOn) return '수업 날짜가 횟수권 기한 밖이에요.'
+  if (!pass.startsOn || !pass.endsOn || day < pass.startsOn || day > pass.endsOn) return '수업일이 횟수권 이용 기한 밖입니다.'
   return null
 }
 

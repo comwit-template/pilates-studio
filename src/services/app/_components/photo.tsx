@@ -9,13 +9,14 @@ export function Photo({
   className,
   eager,
 }: {
-  image: ImageAsset
+  image: ImageAsset | null
   /** 꾸밈 사진이면 빈 글자 */
   alt: string
   sizes: string
   className?: string
   eager?: boolean
 }) {
+  if (!image) return <span aria-hidden="true" className={cn('block border border-foreground/15 bg-foreground/[0.025]', className)} />
   const thumbWidth = Math.round((640 * image.width) / Math.max(image.width, image.height))
   return (
     <img

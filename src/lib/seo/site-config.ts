@@ -4,7 +4,7 @@ export const siteConfig = {
   /** 로고 글자. 관리자와 없는 화면에서 쓴다. 사이트의 이름은 센터 정보를 따른다. */
   wordmark: "LONGLINE",
   title: "롱라인 LONGLINE | 필라테스 수업 예약",
-  description: "한 주 시간표에서 수업마다 남은 자리를 보고 횟수권으로 바로 예약하세요. 기한 안에 취소하면 1회가 돌아오고, 자리가 차면 대기할 수 있어요.",
+  description: "필라테스 수업별 잔여 정원을 확인하고 횟수권으로 예약할 수 있습니다. 만석인 수업은 대기 신청 후 예약 확정 시 1회를 차감합니다.",
   /** 1200×630, public/og.png */
   ogImage: "/og.png",
   locale: "ko_KR",

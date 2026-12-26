@@ -39,7 +39,7 @@ export const memberActions = action<Pick<BookingActions, 'connect' | 'disconnect
       try {
         return await work()
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : '문제가 생겼어요. 다시 시도해 주세요.')
+        toast.error(error instanceof Error ? error.message : '횟수권 정보를 확인하지 못했습니다. 다시 시도해 주세요.')
         return null
       } finally {
         this.model.busy = false

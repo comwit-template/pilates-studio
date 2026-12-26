@@ -8,7 +8,7 @@ export function useWeek() {
   const { data, isError, error } = booking.week
   return {
     week: data,
-    failed: isError ? (error ?? '시간표를 불러오지 못했어요.') : null,
+    failed: isError ? (error ?? '시간표를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.') : null,
     member: booking.member.data,
     memberReady: booking.member.isSuccess || booking.member.isError,
     busy: booking.busy,

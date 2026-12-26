@@ -41,6 +41,7 @@ function WeekTable({ view }: { view: StudioView }) {
             </div>
           ) : null}
         </div>
+        <p className="mt-3 text-label text-soft-foreground">오늘부터 {view.studio.booking.days}일간 예약 가능 · {view.studio.booking.close ? `시작 ${view.studio.booking.close}분 전 마감` : '수업 시작 시 마감'}</p>
         <Filters view={view} pick={pick} />
       </div>
       {failed ? <p role="alert" className={cn(container, 'pt-8 text-body text-destructive')}>{failed}</p> : null}

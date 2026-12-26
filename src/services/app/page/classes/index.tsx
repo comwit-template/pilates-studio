@@ -27,7 +27,7 @@ export default function Classes() {
                   {lesson.steps.map((step) => <li key={step} className="border-b border-border py-2.5">{step}</li>)}
                 </ol>
                 <p className="mt-4 text-label text-soft-foreground tabular-nums">{lesson.minutes}분{seats.length ? ` · 정원 ${seats.length > 1 ? `${seats[0]}–${seats.at(-1)}` : seats[0]}명` : ''} · {KINDS[lesson.kind]} 횟수권</p>
-                <LineLink href={`/timetable?lesson=${lesson.id}`} className="mt-3">시간표에서 고르기</LineLink>
+                <LineLink href={`/timetable?lesson=${lesson.id}`} className="mt-3">{lesson.name} 시간표 보기</LineLink>
               </div>
             </li>
           )

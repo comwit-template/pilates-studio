@@ -22,22 +22,27 @@ export function Hero({ view }: { view: StudioView }) {
   return (
     <section className="md:pt-[clamp(1.5rem,7svh,5rem)]">
       <div className="relative">
-        <Picture image={hero.image} mobileImage={hero.mobileImage} alt="" eager className="aspect-[2/3] w-full md:aspect-[3/1]" />
+        <Picture image={hero.image} mobileImage={hero.mobileImage} alt="" eager className="aspect-[2/3] w-full max-md:max-h-[max(18rem,calc(100svh-14.5rem-env(safe-area-inset-bottom)))] md:aspect-[3/1]" />
         <h1 aria-label={`${name} ${koreanName}`} className="wide absolute inset-0 font-thin text-foreground [container-type:size]">
           <span aria-hidden="true" className="absolute inset-x-10 top-[7cqh] hidden justify-between text-[7.6cqw] leading-none md:flex"><Letters word={name} /></span>
-          {/* 낮은 화면에서는 사진이 아래 막대 뒤로 들어간다. 머리줄(3.5rem)과 아래 막대(3.75rem)를 뺀 자리 안에 이름을 다 놓는다. */}
+          {/* 사진 높이에 맞춰 세로 로고와 첫 수업을 함께 보여 준다. */}
           {[name.slice(0, Math.ceil(name.length / 2)), name.slice(Math.ceil(name.length / 2))].map((half, side) => (
-            <span key={side} aria-hidden="true" className={cn('absolute top-[5cqh] flex h-[calc(min(100cqh,100svh-7.25rem-env(safe-area-inset-bottom))-10cqh)] w-[37cqw] flex-col items-center justify-between text-[21cqw] leading-[.74] md:hidden', side ? 'right-0' : 'left-0')}><Letters word={half} down /></span>
+            <span key={side} aria-hidden="true" className={cn('absolute top-[5cqh] flex h-[calc(min(100cqh,100svh-7.25rem-env(safe-area-inset-bottom))-10cqh)] w-[37cqw] flex-col items-center justify-between text-[min(21cqw,22cqh)] leading-[.74] md:hidden', side ? 'right-0' : 'left-0')}><Letters word={half} down /></span>
           ))}
         </h1>
       </div>
-      <div className={cn(container, 'grid gap-x-16 pb-14 md:pt-9 md:pb-16 lg:grid-cols-[1fr_minmax(0,46rem)] lg:items-end')}>
+      <div className={cn(container, 'grid gap-x-16 pb-14 md:pt-5 md:pb-16 lg:grid-cols-[1fr_minmax(0,46rem)] lg:items-end')}>
         <div className="rise order-2 pt-8 lg:order-1 lg:pt-0">
           <p className="text-[1.625rem] leading-[1.35] font-light tracking-[-0.03em] whitespace-pre-line md:text-[clamp(1.5rem,2.2vw,2.25rem)]">{hero.title}</p>
           {hero.text ? <p className="mt-2 text-body text-soft-foreground">{hero.text}</p> : null}
-          <LineLink href="/timetable" className="mt-2">시간표 보기</LineLink>
         </div>
-        <TodayLines view={view} />
+        <div className="order-1 lg:order-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-body font-medium md:text-title-md">다가오는 수업</h2>
+            <LineLink href="/timetable" className="max-md:gap-2 max-md:text-label max-md:[&>span]:w-8">수업 시간표 보기</LineLink>
+          </div>
+          <TodayLines view={view} />
+        </div>
       </div>
     </section>
   )

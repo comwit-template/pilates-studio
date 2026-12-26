@@ -72,13 +72,14 @@ export function sessionsOn(
 
 /** 이 회차를 예약하거나 대기할 수 없으면 까닭을, 있으면 null 을 준다. 저장하기 전에 본다. */
 export function sessionProblem(session: Session | undefined, rule: BookingRule, now: Now, wait: boolean): string | null {
-  if (!session) return '지금은 없는 수업이에요. 시간표를 다시 봐 주세요.'
-  if (session.day < now.day || session.day >= addDays(now.day, rule.days)) return '아직 예약을 받지 않는 날이에요.'
-  if (session.state === 'closed') return `${session.note || '휴강'}이라 수업이 없어요.`
-  if (session.state === 'over') return '예약 받는 시간이 지났어요.'
+  if (!session) return '현재 시간표에 없는 수업입니다. 시간표를 다시 확인해 주세요.'
+  if (session.day < now.day) return '이미 지난 수업입니다.'
+  if (session.day >= addDays(now.day, rule.days)) return '아직 예약 기간이 아닙니다.'
+  if (session.state === 'closed') return session.note ? `휴강 · ${session.note}` : '휴강'
+  if (session.state === 'over') return '예약을 마감했습니다.'
   if (wait) {
-    if (session.left) return '자리가 남아 있어요. 바로 예약해 주세요.'
-    if (session.waiting >= rule.waiting) return rule.waiting ? '대기도 다 찼어요.' : '이 수업은 대기를 받지 않아요.'
+    if (session.left) return '자리가 남아 있습니다. 대기 없이 예약할 수 있습니다.'
+    if (session.waiting >= rule.waiting) return rule.waiting ? '대기 인원도 마감했습니다.' : '이 수업은 대기를 받지 않습니다.'
     return null
   }
   return session.left ? null : '방금 자리가 다 찼어요.'
